@@ -1,0 +1,332 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>محيط الدائرة ومساحتها</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link id="appfont" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style id="appcss">
+/* Layout: one calm column, a violet brand band, cards for the two sections, gold used only for the question box and the grade badge */
+:root{
+  --bg:#F4F2FA;--surface:#FFFFFF;--surface2:#ECE8F6;--ink:#1C1430;--muted:#5C5472;--line:#D8D1E8;
+  --accent:#582A8A;--on-accent:#FFFFFF;--hi:#F2C94C;--on-hi:#2A1F00;
+  --good:#18704A;--good-bg:#DCF2E5;--bad:#B3261E;--bad-bg:#FBE4E2;
+  --shadow:0 1px 2px rgba(28,20,48,.08),0 8px 24px rgba(28,20,48,.07);
+  --fd:'Cairo','Segoe UI',Tahoma,sans-serif;--fb:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#150F22;--surface:#1F1731;--surface2:#2A2042;--ink:#F1ECFA;--muted:#B5ABCB;--line:#3A2E57;
+  --accent:#B891F2;--on-accent:#1A0F2E;--hi:#F2C94C;--on-hi:#2A1F00;
+  --good:#7BDBA8;--good-bg:#16382A;--bad:#FFA49C;--bad-bg:#43201E;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#150F22;--surface:#1F1731;--surface2:#2A2042;--ink:#F1ECFA;--muted:#B5ABCB;--line:#3A2E57;
+  --accent:#B891F2;--on-accent:#1A0F2E;--hi:#F2C94C;--on-hi:#2A1F00;
+  --good:#7BDBA8;--good-bg:#16382A;--bad:#FFA49C;--bad-bg:#43201E;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 1rem/1.75 var(--fb);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.wrap{max-width:920px;margin-inline:auto}
+.narrow{max-width:720px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.brand{font:800 1.05rem var(--fd);color:var(--accent)}
+.link{background:none;border:0;color:var(--accent);font-weight:600;cursor:pointer;padding:6px 4px;text-decoration:underline;text-underline-offset:4px}
+.grade{display:inline-flex;align-items:center;gap:12px;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:5px 8px 5px 20px;font:800 1.3rem var(--fd)}
+.grade b{display:grid;place-items:center;min-width:44px;height:44px;border-radius:999px;background:var(--hi);color:var(--on-hi);font-size:1.4rem;padding-inline:8px}
+.grade.sm{font-size:1rem;padding:3px 6px 3px 14px}
+.grade.sm b{min-width:34px;height:34px;font-size:1.05rem}
+.hero{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:36px 0 26px}
+h1{font:800 clamp(2rem,7vw,3.4rem)/1.2 var(--fd);margin:0;text-wrap:balance}
+h2{font:800 clamp(1.6rem,5vw,2.2rem)/1.25 var(--fd);margin:0;text-wrap:balance}
+h3{font:700 1.2rem var(--fd);margin:0}
+p{margin:0}
+.sub{color:var(--muted);max-width:56ch}
+.lesson{color:var(--muted);font-weight:500}
+.ph{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:26px 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.big{text-align:start;display:flex;flex-direction:column;gap:10px;padding:26px;border-radius:20px;border:1px solid var(--line);background:var(--surface);cursor:pointer;box-shadow:var(--shadow);min-height:190px;transition:transform .15s}
+.big:hover{transform:translateY(-3px)}
+.big .bt{font:800 1.6rem var(--fd)}
+.big .bd{color:var(--muted)}
+.big .go{margin-top:auto;font-weight:600;color:var(--accent)}
+.big.pri{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.big.pri .bd,.big.pri .go{color:var(--on-accent);opacity:.92}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:14px;box-shadow:var(--shadow);margin-top:16px}
+.lb{font-weight:600}
+.in{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row .in{flex:1 1 160px;min-width:0;width:auto}
+.u{color:var(--muted);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.fb{padding:10px 14px;border-radius:10px;font-weight:600}
+.fb.ok{background:var(--good-bg);color:var(--good)}
+.fb.no{background:var(--bad-bg);color:var(--bad)}
+.tl{margin-top:20px;display:flex;justify-content:center}
+.m{display:inline-block;direction:ltr;unicode-bidi:isolate;font-weight:600;font-variant-numeric:tabular-nums}
+.contact{display:grid;gap:10px;padding:18px 20px;border-radius:16px;background:var(--surface2);border:1px solid var(--line);margin-top:16px}
+.ct{font:800 1.2rem var(--fd);color:var(--accent)}
+.wa{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.wa .num{font-weight:700;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+.wa .cta{margin-inline-start:auto;background:var(--accent);color:var(--on-accent);padding:5px 14px;border-radius:999px;font-weight:600;font-size:.95rem}
+.ws{display:grid;gap:18px;grid-template-columns:minmax(0,320px) 1fr;align-items:center}
+.ws svg{width:100%;height:auto;max-width:320px;margin-inline:auto;display:block}
+.svc{fill:var(--surface2);stroke:var(--accent);stroke-width:3}
+.svr{stroke:var(--accent);stroke-width:3}
+.svd{stroke:var(--muted);stroke-width:2;stroke-dasharray:5 5}
+.svt{fill:var(--ink);font:700 15px var(--fd)}
+.ctl{display:grid;gap:12px}
+.ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1.5px solid var(--accent);border-radius:12px;overflow:hidden}
+.seg button{padding:7px 16px;background:var(--surface);border:0;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.val{padding:10px 12px;border-radius:12px;background:var(--surface2)}
+.val small{display:block;color:var(--muted)}
+.val b{font:800 1.2rem var(--fd)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0 10px}
+.chipb{flex:none;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.chipb[aria-current=true]{border-color:var(--accent);color:var(--accent);font-weight:600}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:12px;scroll-margin-top:12px}
+.thead{display:flex;width:100%;align-items:center;gap:14px;padding:16px 18px;background:none;border:0;cursor:pointer;text-align:start}
+.tn{flex:none;width:36px;height:36px;border-radius:10px;background:var(--surface2);color:var(--accent);display:grid;place-items:center;font:800 1.05rem var(--fd)}
+.tt{font-weight:600;flex:1;min-width:0}
+.chev{flex:none;width:10px;height:10px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s;margin-inline-end:6px}
+[aria-expanded=true] .chev{transform:rotate(225deg)}
+.tbody{padding:4px 18px 20px;display:grid;gap:14px}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.02em;color:var(--accent);background:var(--surface);padding:1px 10px;border-radius:999px;margin-bottom:4px}
+.idea{padding:14px 16px;border-radius:12px;background:var(--surface2)}
+.formula{font:700 1.15rem var(--fd)}
+.q{padding:14px 16px;border-radius:12px;background:var(--hi);color:var(--on-hi)}
+.q .tag{background:rgba(255,255,255,.6);color:var(--on-hi)}
+.q p{font-weight:600;font-size:1.1rem}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);animation:inn .35s ease}
+.steps li.last{border-color:var(--accent)}
+.fin{color:var(--accent);font:800 1.15rem var(--fd)}
+@keyframes inn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.try{display:grid;gap:10px;padding-top:6px;border-top:1px dashed var(--line)}
+.prog{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qq{font:700 1.3rem/1.7 var(--fd)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-weight:600}
+.big-name{font:800 1.8rem var(--fd);color:var(--accent);overflow-wrap:anywhere}
+.score{font:800 3.2rem/1.1 var(--fd);color:var(--accent)}
+.rv{display:grid;gap:12px}
+.ri{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface);display:grid;gap:8px}
+.chip{display:inline-block;padding:2px 12px;border-radius:999px;font-weight:600;font-size:.9rem}
+.chip.ok{background:var(--good-bg);color:var(--good)}
+.chip.no{background:var(--bad-bg);color:var(--bad)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+details .steps{margin-top:10px}
+.rules{margin:0;padding-inline-start:20px;color:var(--muted)}
+@media (max-width:640px){.ws{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id="app" dir="rtl" lang="ar"></div>
+<script id="appstate" type="application/json">{"pw":null}</script>
+<script id="appcode">
+(function(){
+'use strict';
+var TITLE='محيط الدائرة ومساحتها';
+var RESET=':root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}';
+var DEFAULT_PW='1234';
+var WA_KW='https://wa.me/96569943365',WA_EG='https://wa.me/message/3SK6HSHQFVALJ1';
+var app=document.getElementById('app');
+var state={pw:null};
+try{state=JSON.parse(document.getElementById('appstate').textContent)||state}catch(e){}
+
+/* ---------- helpers ---------- */
+var AR='٠١٢٣٤٥٦٧٨٩';
+function AD(s){return String(s).replace(/\d/g,function(d){return AR[d]}).replace(/\./g,',')}
+function M(s){return '<span class="m" dir="ltr">'+AD(s)+'</span>'}
+function r2(x){return Math.round(x*100)/100}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function latin(s){return String(s).replace(/[٠-٩]/g,function(d){return AR.indexOf(d)})}
+function norm(s){return latin(s).trim().toLowerCase()}
+function num(s){s=latin(s).replace(/[٫,،]/g,'.').replace(/\s/g,'');return /^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN}
+function hsh(str){var h1=0xdeadbeef,h2=0x41c6ce57;str='g10c|'+str;for(var i=0;i<str.length;i++){var ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+function curHash(){return state.pw||hsh(DEFAULT_PW)}
+var okMem=null;
+function store(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+function unlocked(){return okMem===curHash()||store('ok')===curHash()}
+function $(s){return app.querySelector(s)}
+
+/* ---------- problem generators ---------- */
+var R314=[9,11,13,15,17,18,22,25,30],R227=[35,49,63,70];
+var D314=[9,11,13,15,17,25,30,35],D227=[35,49,63,70];
+var E314=[18,22,26,30,34,36,50],E227=[70,84,98];
+function PI(){var f=Math.random()<.5;return{f:f,s:f?'(22/7)':'3.14',n:'π = '+(f?'22/7':'3.14')}}
+function rad(p){return pick(p.f?R227:R314)}
+function dia(p){return pick(p.f?D227:D314)}
+function ev(p){return pick(p.f?E227:E314)}
+function B(l,e,u){return l+' = '+M(e)+(u?' '+u:'')}
+function F(l,v,u){return '<b class="fin">'+l+' = '+M(r2(v))+' '+u+'</b>'}
+function simp(x){return 'نختصر '+M('7')+' مع '+M(x)+' ← '+M(x+' ÷ 7 = '+x/7)}
+
+function sPerimR(p,r,u){var a=p.f?44*r/7:r2(6.28*r);var s=['المحيط = ٢ × π × نق',B('المحيط','2 × '+p.s+' × '+r)];
+  if(p.f)s.push(simp(r),B('المحيط','2 × 22 × '+r/7));s.push(F('المحيط',a,u));return{steps:s,ans:a,u:u,ask:'المحيط'}}
+function sPerimD(p,d,u){var a=p.f?22*d/7:r2(3.14*d);var s=['المحيط = π × ق',B('المحيط',p.s+' × '+d)];
+  if(p.f)s.push(simp(d),B('المحيط','22 × '+d/7));s.push(F('المحيط',a,u));return{steps:s,ans:a,u:u,ask:'المحيط'}}
+function sAreaR(p,r,u){var a=p.f?22*r*r/7:r2(3.14*r*r);var s=['المساحة = π × نق²',B('المساحة',r+' × '+r+' × '+p.s)];
+  if(p.f)s.push(simp(r),B('المساحة',(r/7)+' × '+r+' × 22'));s.push(F('المساحة',a,u+'²'));return{steps:s,ans:a,u:u+'²',ask:'المساحة'}}
+function sAreaD(p,d,u){var r=d/2;var pre=['نق = ق ÷ ٢',B('نق',d+' ÷ 2 = '+r,u)];var x=sAreaR(p,r,u);return{steps:pre.concat(x.steps),ans:x.ans,u:x.u,ask:'المساحة'}}
+function sFromP(p,P,u,k){var d=p.f?7*P/22:r2(P/3.14),r=d/2;var s=['ق = المحيط ÷ π'];
+  if(p.f){s.push(B('ق',P+' ÷ '+p.s+' = '+P+' × (7/22)'),B('ق',P+' × (7/22) = '+d))}
+  else s.push(B('ق',P+' ÷ 3.14'+(k==='d'?'':' = '+d)));
+  if(k==='d'){s.push(F('ق',d,u));return{steps:s,ans:d,u:u,ask:'القطر'}}
+  s.push('نق = ق ÷ ٢',B('نق',d+' ÷ 2 = '+r,u));
+  if(k==='r'){s.push(F('نق',r,u));return{steps:s,ans:r,u:u,ask:'نق'}}
+  return{steps:s,r:r,d:d,u:u}}
+function sRfromA(p,A,u){var q=p.f?7*A/22:r2(A/3.14),r=Math.round(Math.sqrt(q));
+  return{steps:['المساحة = π × نق²','نق² = المساحة ÷ π',B('نق²',A+' ÷ '+p.s+(p.f?' = '+A+' × (7/22)':'')+' = '+q),B('نق','√'+q+' = '+r),F('نق',r,u)],ans:r,u:u,ask:'نق'}}
+function sAreaP(p,P,u){var x=sFromP(p,P,u,'mid');var y=sAreaR(p,x.r,u);return{steps:x.steps.concat(y.steps),ans:y.ans,u:y.u,ask:'المساحة'}}
+function sSemiArea(r,u){var full=22*r*r/7;return{steps:['مساحة الدائرة = π × نق²',B('مساحة الدائرة الكاملة',r+' × '+r+' × (22/7) = '+full,u+'²'),'مساحة نصف الدائرة = مساحة الدائرة ÷ ٢',F('المساحة',full/2,u+'²')],ans:full/2,u:u+'²',ask:'المساحة'}}
+function sRing(R,r,u){var a=r2(3.14*(R*R-r*r));return{steps:['مساحة الحلقة = π × (نق الخارجي² − نق الداخلي²)',B('مساحة الحلقة','3.14 × ('+R*R+' − '+r*r+')'),B('مساحة الحلقة','3.14 × '+(R*R-r*r)),F('المساحة',a,u+'²')],ans:a,u:u+'²',ask:'المساحة'}}
+function sSemiPerim(r,u){var arc=22*r/7,tot=arc+2*r;return{steps:['محيط نصف الدائرة (القوس) = π × نق',B('القوس','(22/7) × '+r+' = '+arc,u),'محيط النافذة = القوس + القطر',B('محيط النافذة',arc+' + '+2*r,u),F('المحيط',tot,u)],ans:tot,u:u,ask:'المحيط'}}
+
+function g1(){var p=PI(),r=rad(p),x=sPerimR(p,r,'سم');x.q='دائرة نصف قطرها '+M(r)+' سم، أوجد محيطها ('+M(p.n)+')';return x}
+function g2(){var p=PI(),d=dia(p),x=sPerimD(p,d,'سم');x.q='دائرة قطرها '+M(d)+' سم، أوجد محيطها ('+M(p.n)+')';return x}
+function g3(){var p=PI(),r=rad(p),x=sAreaR(p,r,'سم');x.q='دائرة نصف قطرها '+M(r)+' سم، أوجد مساحتها ('+M(p.n)+')';return x}
+function g4(){var p=PI(),d=ev(p),x=sAreaD(p,d,'سم');x.q='دائرة قطرها '+M(d)+' سم، أوجد مساحتها ('+M(p.n)+')';return x}
+function g5(){var p=PI(),d,P,k;if(p.f){d=ev(p);P=22*d/7;k='r'}else{d=dia(p);P=r2(3.14*d);k='d'}
+  var x=sFromP(p,P,'سم',k);x.q='دائرة محيطها '+M(P)+' سم، أوجد '+(k==='r'?'نصف قطرها':'قطرها')+' ('+M(p.n)+')';return x}
+function g6(){var p=PI(),r=rad(p),A=p.f?22*r*r/7:r2(3.14*r*r),x=sRfromA(p,A,'سم');x.q='دائرة مساحتها '+M(A)+' سم² ، أوجد نصف قطرها ('+M(p.n)+')';return x}
+function g7(){var t=Math.floor(Math.random()*4),p=PI(),x,q,o,r,d,P;
+  if(t===0){o=pick(['حديقة دائرية','بركة دائرية','ملعب دائري','حلبة دائرية']);r=rad(p);x=sPerimR(p,r,'م');q=o+' نصف قطرها '+M(r)+' م، أوجد محيطها'}
+  else if(t===1){o=pick([['نافورة دائرية','م'],['ساعة حائط دائرية','سم'],['مرآة دائرية','سم'],['طبق دائري','سم']]);d=ev(p);x=sAreaD(p,d,o[1]);q=o[0]+' قطرها '+M(d)+' '+o[1]+'، أوجد مساحتها'}
+  else if(t===2){o=pick(['عجلة دراجة','عجلة سيارة','عجلة عربة']);var k=p.f?'r':'d';if(p.f){d=ev(p);P=22*d/7}else{d=dia(p);P=r2(3.14*d)}
+    x=sFromP(p,P,'سم',k);q=o+' محيطها '+M(P)+' سم، أوجد '+(k==='r'?'نصف قطرها':'قطرها')}
+  else{o=pick(['حديقة دائرية','بركة دائرية','ساحة دائرية']);d=ev(p);P=p.f?22*d/7:r2(3.14*d);x=sAreaP(p,P,'م');q=o+' محيطها '+M(P)+' م، أوجد مساحتها'}
+  x.q=q+' ('+M(p.n)+')';return x}
+function g8(){var t=Math.floor(Math.random()*3),x,r;
+  if(t===0){r=pick(R227);x=sSemiArea(r,'سم');x.q='نافذة على شكل نصف دائرة نصف قطرها '+M(r)+' سم، أوجد مساحتها ('+M('π = 22/7')+')'}
+  else if(t===1){var pr=pick([[15,9],[18,12],[20,14],[25,15],[30,20],[17,8]]);x=sRing(pr[0],pr[1],'سم');x.q='حلقة دائرية نصف قطرها الخارجي '+M(pr[0])+' سم والداخلي '+M(pr[1])+' سم، أوجد مساحتها ('+M('π = 3.14')+')'}
+  else{r=pick(R227);x=sSemiPerim(r,'سم');x.q='نافذة نصف دائرية نصف قطرها '+M(r)+' سم، أوجد محيطها ('+M('π = 22/7')+')'}
+  return x}
+
+var topics=[
+ {t:'حساب المحيط من نصف القطر',f:'المحيط = ٢ × π × نق',gen:g1},
+ {t:'حساب المحيط من القطر',f:'المحيط = π × ق',gen:g2},
+ {t:'حساب المساحة من نصف القطر',f:'المساحة = π × نق²',gen:g3},
+ {t:'حساب المساحة من القطر',f:'أولاً نق = ق ÷ ٢ ، ثم المساحة = π × نق²',gen:g4},
+ {t:'إيجاد القطر أو نصف القطر من المحيط',f:'ق = المحيط ÷ π ، ثم نق = ق ÷ ٢',gen:g5},
+ {t:'إيجاد نصف القطر من المساحة',f:'نق² = المساحة ÷ π ، ثم نق = الجذر التربيعي',gen:g6},
+ {t:'مسائل كلامية (تطبيقات واقعية)',f:'حوّل المسألة الكلامية إلى قانون المحيط أو قانون المساحة',gen:g7},
+ {t:'مساحات مركبة (نصف دائرة وحلقة دائرية)',f:'نصف الدائرة = (π × نق²) ÷ ٢ ، الحلقة = π × (نق الخارجي² − نق الداخلي²)',gen:g8}
+];
+
+/* ---------- UI state ---------- */
+var view='home',canEdit=false,openI=-1,ws={r:7,f:false};
+var T=topics.map(function(){return{g:null,shown:0,val:'',fb:null}});
+var Q={phase:'name',name:'',qs:[],i:0,ans:[],cur:''};
+function newQ(i){T[i]={g:topics[i].gen(),shown:0,val:'',fb:null}}
+
+/* ---------- templates ---------- */
+function bar(back){return '<header class="wrap bar"><span class="brand">مهندسة الرياضيات</span>'+(back?'<button class="link" data-act="go" data-to="">الصفحة الرئيسية</button>':'')+'</header>'}
+function gradePill(sm){return '<span class="grade'+(sm?' sm':'')+'"><span>الصف السابع</span><b>7</b></span>'}
+function hero(){return '<section class="wrap hero">'+gradePill(false)+'<h1>'+TITLE+'</h1><p class="sub">شرح تفاعلي بأرقام متغيرة واختبار قصير لقياس فهمك للدرس</p></section>'}
+function pageHead(t,s){return '<div class="ph">'+gradePill(true)+'<p class="lesson">'+TITLE+'</p><h2>'+t+'</h2>'+(s?'<p class="sub">'+s+'</p>':'')+'</div>'}
+function waRow(href,number){return '<a class="wa" href="'+href+'" target="_blank" rel="noopener"><span class="num" dir="ltr">'+number+'</span><span class="cta">للتواصل اضغط هنا</span></a>'}
+function contactBoth(){return '<aside class="contact"><div class="ct">مهندسة الرياضيات</div>'+waRow(WA_KW,'+96569943365')+'<p class="u">الرقم متاح على واتساب</p>'+waRow(WA_EG,'+201023083227')+'</aside>'}
+function contactEG(){return '<aside class="contact"><div class="ct">مهندسة الرياضيات</div>'+waRow(WA_EG,'+201023083227')+'</aside>'}
+function teacherLink(){return canEdit?'<div class="wrap tl"><button class="btn ghost" data-act="go" data-to="teacher">لوحة المعلم: تغيير كلمة السر</button></div>':''}
+
+function gateHTML(){return bar(false)+hero()+'<section class="wrap narrow panel"><h3>الدخول إلى الدرس</h3><p>اكتب كلمة السر التي أعطاك إياها المعلم.</p><form data-form="gate" class="panel" style="box-shadow:none;border:0;padding:0;margin:0"><label class="lb" for="pw">كلمة السر</label><div class="row"><input id="pw" class="in" type="password" autocomplete="off"><button class="btn" type="submit">دخول</button></div><div class="fb no" id="gerr" hidden></div></form></section>'+teacherLink()}
+
+function homeHTML(){return bar(false)+hero()+'<main class="wrap cards"><button class="big" data-act="go" data-to="explain"><span class="bt">شرح تفاعلي</span><span class="bd">ثمانية أقسام: المحيط والمساحة، إيجاد القطر ونصف القطر، المسائل الكلامية والمساحات المركبة. الحل خطوة بخطوة وأرقام جديدة في كل مرة.</span><span class="go">ابدأ الشرح ←</span></button><button class="big pri" data-act="go" data-to="quiz"><span class="bt">الاختبار</span><span class="bd">عشرة أسئلة من أفكار الدرس بأرقام مختلفة. تكتب اسمك أولاً ثم تبدأ.</span><span class="go">ابدأ الاختبار ←</span></button></main>'+teacherLink()}
+
+function workshopHTML(){return '<section class="panel"><h3>ورشة الدائرة</h3><p class="sub">حرّك المؤشر لتغيير نصف القطر، وشاهد القطر والمحيط والمساحة تتغير أمامك.</p><div class="ws"><svg viewBox="0 0 320 320" role="img" aria-label="دائرة يتغير حجمها"><circle id="wc" class="svc" cx="160" cy="160" r="70"/><line id="wd" class="svd" x1="90" y1="160" x2="230" y2="160"/><line id="wr" class="svr" x1="160" y1="160" x2="230" y2="160"/><circle cx="160" cy="160" r="4" class="svr" style="fill:var(--accent)"/><text id="wrt" class="svt" x="195" y="150" text-anchor="middle">نق</text><text id="wdt" class="svt" x="160" y="186" text-anchor="middle">ق</text></svg><div class="ctl"><div class="seg" role="group" aria-label="قيمة π"><button data-act="wspi" data-v="d" aria-pressed="true">π = ٣,١٤</button><button data-act="wspi" data-v="f" aria-pressed="false">π = ٢٢/٧</button></div><label class="lb" for="wsr">نصف القطر: <span id="wsl"></span></label><div dir="ltr"><input id="wsr" type="range" min="1" max="15" step="1" value="7" data-in="ws"></div><div class="vals"><div class="val"><small>نصف القطر</small><b id="wv-r"></b></div><div class="val"><small>القطر</small><b id="wv-d"></b></div><div class="val"><small>المحيط</small><b id="wv-p"></b></div><div class="val"><small>المساحة</small><b id="wv-a"></b></div></div></div></div></section>'}
+function updWs(){if(!$('#wc'))return;var r=ws.r,f=ws.f,d=2*r,P=f?22*d/7:3.14*d,A=f?22*r*r/7:3.14*r*r;
+  $('#wc').setAttribute('r',r*10);$('#wd').setAttribute('x1',160-r*10);$('#wd').setAttribute('x2',160+r*10);$('#wr').setAttribute('x2',160+r*10);
+  $('#wrt').setAttribute('x',160+r*5);$('#wdt').setAttribute('y',r<3?200:186);
+  $('#wsl').textContent=AD(r)+' سم';$('#wv-r').textContent=AD(r)+' سم';$('#wv-d').textContent=AD(d)+' سم';$('#wv-p').textContent=AD(r2(P))+' سم';$('#wv-a').textContent=AD(r2(A))+' سم²';
+  var bs=app.querySelectorAll('[data-act=wspi]');for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',String((bs[i].dataset.v==='f')===f))}
+
+function bodyHTML(i){var t=T[i],g=t.g;if(!g)return '';var total=g.steps.length;
+  var h='<div class="idea"><span class="tag">الفكرة</span><div class="formula">'+topics[i].f+'</div></div>';
+  h+='<div class="q"><span class="tag">مسألة بأرقام جديدة</span><p>'+g.q+'</p></div>';
+  if(t.shown>0){h+='<ol class="steps" aria-live="polite">'+g.steps.slice(0,t.shown).map(function(s,k){return '<li class="'+(k===t.shown-1?'last':'')+'">'+s+'</li>'}).join('')+'</ol>'}
+  h+='<div class="acts">';
+  if(t.shown<total)h+='<button class="btn" data-act="next" data-i="'+i+'">'+(t.shown===0?'ابدأ الحل':'الخطوة التالية')+'</button><button class="btn ghost" data-act="all" data-i="'+i+'">اعرض الحل كاملاً</button>';
+  h+='<button class="btn ghost" data-act="newq" data-i="'+i+'">مسألة جديدة بأرقام مختلفة</button></div>';
+  var fb='';if(t.fb==='ok')fb='<div class="fb ok">إجابة صحيحة، أحسنت. الناتج '+M(r2(g.ans))+' '+g.u+'</div>';else if(t.fb==='no')fb='<div class="fb no">الناتج غير صحيح، راجع الخطوات وحاول مرة ثانية</div>';else if(t.fb==='nan')fb='<div class="fb no">اكتب رقماً فقط، مثال: ٣١,٤</div>';
+  h+='<form class="try" data-form="check" data-i="'+i+'"><label class="lb" for="in-'+i+'">جرّب بنفسك: اكتب قيمة '+g.ask+'</label><div class="row"><input id="in-'+i+'" class="in" inputmode="decimal" autocomplete="off" data-in="t" data-i="'+i+'" value="'+esc(t.val)+'"><span class="u">'+g.u+'</span><button class="btn" type="submit">تحقق</button></div>'+fb+'</form>';
+  return h}
+function listHTML(){return topics.map(function(t,i){var o=openI===i;return '<article class="tcard" id="tc-'+i+'"><button class="thead" data-act="toggle" data-i="'+i+'" aria-expanded="'+o+'"><span class="tn">'+AD(i+1)+'</span><span class="tt">'+t.t+'</span><span class="chev"></span></button>'+(o?'<div class="tbody" id="tb-'+i+'">'+bodyHTML(i)+'</div>':'')+'</article>'}).join('')}
+function explainHTML(){var chips=topics.map(function(t,i){return '<button class="chipb" data-act="jump" data-i="'+i+'">القسم '+AD(i+1)+'</button>'}).join('');
+  return bar(true)+'<main class="wrap">'+pageHead('شرح تفاعلي','تابع الحل خطوة بخطوة، ثم جرّب مسألة جديدة بأرقام مختلفة وتحقق من إجابتك.')+contactBoth()+workshopHTML()+'<nav class="chips" aria-label="أقسام الشرح">'+chips+'</nav><div id="tlist">'+listHTML()+'</div></main>'}
+
+function quizHTML(){var h=bar(true)+'<main class="wrap narrow">'+pageHead('الاختبار');
+  if(Q.phase==='name'){
+    h+=contactEG()+'<section class="panel"><h3>قبل أن تبدأ</h3><p>اكتب اسمك الكامل. لا يمكن بدء الاختبار بدون الاسم.</p><form data-form="name" style="display:grid;gap:12px"><label class="lb" for="sn">اسم الطالب</label><input id="sn" class="in" autocomplete="off" data-in="name" value="'+esc(Q.name)+'"><div class="acts"><button id="sn-go" class="btn" type="submit"'+(Q.name.trim().length<2?' disabled':'')+'>متابعة</button></div></form><ul class="rules"><li>عدد الأسئلة عشرة، وأرقامها تتغير في كل مرة</li><li>اكتب الناتج بالأرقام فقط</li><li>بعد الإنهاء تظهر نتيجتك مع الحل الصحيح لكل سؤال</li></ul></section>'}
+  else if(Q.phase==='confirm'){
+    h+='<section class="panel"><h3>تأكيد الاسم</h3><p>هذا هو الاسم الذي سيظهر في نتيجتك:</p><div class="big-name">'+esc(Q.name)+'</div><p class="u">تأكد من كتابته بشكل صحيح قبل البدء.</p><div class="acts"><button class="btn" data-act="qstart">نعم، الاسم صحيح، ابدأ الاختبار</button><button class="btn ghost" data-act="qedit">تعديل الاسم</button></div></section>'}
+  else if(Q.phase==='run'){var g=Q.qs[Q.i],n=Q.qs.length,last=Q.i===n-1;
+    h+='<section class="panel"><div class="meta"><span>الطالب: '+esc(Q.name)+'</span><span>السؤال '+AD(Q.i+1)+' من '+AD(n)+'</span></div><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+n+'" aria-valuenow="'+Q.i+'"><i style="width:'+(Q.i/n*100)+'%"></i></div><p class="qq">'+g.q+'</p><form data-form="ans" style="display:grid;gap:12px"><label class="lb" for="qa">اكتب قيمة '+g.ask+'</label><div class="row"><input id="qa" class="in" inputmode="decimal" autocomplete="off" data-in="ans" value=""><span class="u">'+g.u+'</span></div><div class="fb no" id="qerr" hidden>اكتب رقماً فقط، مثال: ٣١,٤</div><div class="acts"><button class="btn" type="submit">'+(last?'إنهاء الاختبار':'السؤال التالي')+'</button></div></form></section>'}
+  else{var ok=0;var items=Q.qs.map(function(g,i){var a=Q.ans[i],good=Math.abs(a-g.ans)<0.011;if(good)ok++;
+      return '<div class="ri"><div class="meta"><span>السؤال '+AD(i+1)+'</span><span class="chip '+(good?'ok':'no')+'">'+(good?'صحيحة':'غير صحيحة')+'</span></div><p>'+g.q+'</p><p>إجابتك: '+M(a)+' '+g.u+' &nbsp;|&nbsp; الإجابة الصحيحة: '+M(r2(g.ans))+' '+g.u+'</p><details><summary>عرض الحل</summary><ol class="steps">'+g.steps.map(function(s){return '<li>'+s+'</li>'}).join('')+'</ol></details></div>'}).join('');
+    var pc=Math.round(ok/Q.qs.length*100),msg=pc>=90?'ممتاز، أداء رائع':pc>=70?'جيد جداً':pc>=50?'جيد، راجع الأسئلة الخاطئة':'تحتاج إلى مراجعة الشرح التفاعلي ثم إعادة المحاولة';
+    h+='<section class="panel"><p class="u">نتيجة الطالب</p><div class="big-name">'+esc(Q.name)+'</div><div class="score">'+AD(ok)+' من '+AD(Q.qs.length)+'</div><p><b>'+AD(pc)+'٪</b> ، '+msg+'</p><div class="acts"><button class="btn" data-act="qretry">اختبار جديد بأرقام مختلفة</button><button class="btn ghost" data-act="go" data-to="explain">العودة إلى الشرح</button></div></section>'+contactEG()+'<h3 style="margin-top:22px">مراجعة الإجابات</h3><div class="rv" style="margin-top:12px">'+items+'</div>'+contactEG()}
+  return h+'</main>'}
+
+function teacherHTML(){var msg='';return bar(true)+'<main class="wrap narrow">'+pageHead('لوحة المعلم','تحكم في كلمة السر التي يدخل بها الطلاب إلى الشرح التفاعلي والاختبار.')+'<section class="panel"><h3>تغيير كلمة السر</h3>'+(state.pw?'':'<p class="fb ok">كلمة السر الحالية هي الكلمة الافتراضية ١٢٣٤ ولم تُغيَّر بعد.</p>')+'<p>بعد الحفظ تتحدث الصفحة عند كل الطلاب، ويحتاجون إلى الكلمة الجديدة للدخول.</p><form data-form="pw" style="display:grid;gap:12px"><label class="lb" for="tp">كلمة السر الجديدة</label><input id="tp" class="in" autocomplete="off" placeholder="٤ أحرف أو أرقام على الأقل"><div class="acts"><button class="btn" type="submit">حفظ كلمة السر</button></div><div class="fb" id="tmsg" hidden></div></form></section></main>'}
+
+/* ---------- render / routing ---------- */
+function render(){var h;
+  if(view==='teacher'&&canEdit)h=teacherHTML();
+  else if(!unlocked())h=gateHTML();
+  else if(view==='explain')h=explainHTML();
+  else if(view==='quiz')h=quizHTML();
+  else h=homeHTML();
+  app.innerHTML=h;
+  if(view==='explain'&&unlocked())updWs();
+  if(view==='quiz'&&unlocked()&&Q.phase==='run'){var el=$('#qa');if(el)el.focus()}
+  if(!unlocked()&&view!=='teacher'){var p=$('#pw');if(p)p.focus()}}
+function route(){var h=(location.hash||'').slice(1);view=(h==='explain'||h==='quiz'||h==='teacher')?h:'home';render();window.scrollTo(0,0)}
+function refreshBody(i){var el=document.getElementById('tb-'+i);if(el)el.innerHTML=bodyHTML(i)}
+function setMsg(t,c){var m=$('#tmsg');if(!m)return;m.textContent=t;m.className='fb '+c;m.hidden=false}
+
+function buildDoc(){var css=document.getElementById('appcss').textContent,code=document.getElementById('appcode').textContent,font=document.getElementById('appfont').outerHTML;
+  var st=JSON.stringify(state).replace(/</g,'\\u003c');
+  return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>'+RESET+'</style></head><body><title>'+TITLE+'</title><meta name="claude:viewport-fit-sides" content="cover">'+font+'<style id="appcss">'+css+'</style><div id="app" dir="rtl" lang="ar"></div><script id="appstate" type="application/json">'+st+'<\/script><script id="appcode">'+code+'<\/script></body></html>'}
+function savePw(pw){return claude.use('artifact').then(function(art){if(!art)throw{code:'unavailable'};var old=state.pw;state.pw=hsh(pw);okMem=state.pw;store('ok',state.pw);return art.publish(buildDoc()).catch(function(e){state.pw=old;okMem=null;throw e})})}
+
+/* ---------- events ---------- */
+app.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act,i=+b.dataset.i;
+  if(a==='go'){location.hash=b.dataset.to}
+  else if(a==='toggle'){openI=openI===i?-1:i;if(openI>=0&&!T[openI].g)newQ(openI);document.getElementById('tlist').innerHTML=listHTML()}
+  else if(a==='jump'){openI=i;if(!T[i].g)newQ(i);document.getElementById('tlist').innerHTML=listHTML();var c=document.getElementById('tc-'+i);if(c)c.scrollIntoView({behavior:'smooth',block:'start'});var cs=app.querySelectorAll('.chipb');for(var k=0;k<cs.length;k++)cs[k].setAttribute('aria-current',String(k===i))}
+  else if(a==='next'){T[i].shown=Math.min(T[i].shown+1,T[i].g.steps.length);refreshBody(i)}
+  else if(a==='all'){T[i].shown=T[i].g.steps.length;refreshBody(i)}
+  else if(a==='newq'){newQ(i);refreshBody(i)}
+  else if(a==='wspi'){ws.f=b.dataset.v==='f';updWs()}
+  else if(a==='qedit'){Q.phase='name';render()}
+  else if(a==='qretry'){Q.phase='confirm';render();window.scrollTo(0,0)}
+  else if(a==='qstart'){var order=[0,1,2,3,4,5,6,7,pick([0,1,2,3,4,5,6,7]),pick([2,3,4,5,6,7])];order.sort(function(){return Math.random()-.5});var qs=[];
+    order.forEach(function(ti){var g,tries=0;do{g=topics[ti].gen();tries++}while(qs.some(function(x){return x.q===g.q})&&tries<12);g.ti=ti;qs.push(g)});
+    Q.qs=qs;Q.i=0;Q.ans=[];Q.cur='';Q.phase='run';render()}});
+app.addEventListener('input',function(e){var el=e.target,k=el.dataset&&el.dataset.in;if(!k)return;
+  if(k==='t'){T[+el.dataset.i].val=el.value}
+  else if(k==='ans'){Q.cur=el.value}
+  else if(k==='name'){Q.name=el.value;var bt=$('#sn-go');if(bt)bt.disabled=Q.name.trim().length<2}
+  else if(k==='ws'){ws.r=+el.value;updWs()}});
+app.addEventListener('submit',function(e){e.preventDefault();var f=e.target.closest('[data-form]');if(!f)return;var k=f.dataset.form;
+  if(k==='gate'){if(hsh(norm($('#pw').value))===curHash()){okMem=curHash();store('ok',okMem);route()}else{var er=$('#gerr');er.textContent='كلمة السر غير صحيحة، اطلب الكلمة الصحيحة من المعلم';er.hidden=false}}
+  else if(k==='check'){var i=+f.dataset.i,t=T[i],v=num(t.val);t.fb=isNaN(v)?'nan':(Math.abs(v-t.g.ans)<0.011?'ok':'no');if(t.fb==='ok')t.shown=t.g.steps.length;refreshBody(i)}
+  else if(k==='name'){Q.name=Q.name.trim().replace(/\s+/g,' ');if(Q.name.length<2)return;Q.phase='confirm';render()}
+  else if(k==='ans'){var v2=num(Q.cur);if(isNaN(v2)){$('#qerr').hidden=false;return}Q.ans[Q.i]=v2;Q.cur='';if(Q.i<Q.qs.length-1)Q.i++;else Q.phase='done';render();window.scrollTo(0,0)}
+  else if(k==='pw'){var pw=norm($('#tp').value);if(pw.length<4){setMsg('اكتب 4 أحرف أو أرقام على الأقل','no');return}
+    setMsg('جارٍ حفظ كلمة السر...','ok');
+    savePw(pw).then(function(){setMsg('تم الحفظ','ok')}).catch(function(err){var c=err&&err.code;setMsg(c==='conflict'?'تم تحديث الصفحة من مكان آخر. أعد فتحها وحاول مرة ثانية':(c==='not_granted'||c==='not_writer')?'ليس لديك صلاحية تعديل هذه الصفحة':'تعذر الحفظ الآن، حاول مرة ثانية','no')})}});
+window.addEventListener('hashchange',route);
+route();
+if(window.claude&&window.claude.use){window.claude.use('user').then(function(u){if(u&&(u.isOwner()||u.canEdit())){canEdit=true;if(!unlocked()||view==='home'||location.hash==='#teacher')route()}}).catch(function(){})}
+})();
+</script>
+
+</body></html>
